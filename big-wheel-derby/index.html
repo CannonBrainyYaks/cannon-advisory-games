@@ -17,8 +17,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/dist/umd/supabase.min.js"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),URL='https://zsduepkuqukltjmvqjyi.supabase.co',KEY='sb_publishable_hC1Om-qG7Crbohs3ShliyQ_xWzxSP2y';
-const db=window.supabase?window.supabase.createClient(URL,KEY):null;
+const $=id=>document.getElementById(id),SB_URL='https://zsduepkuqukltjmvqjyi.supabase.co',KEY='sb_publishable_hC1Om-qG7Crbohs3ShliyQ_xWzxSP2y';
+const db=window.supabase?window.supabase.createClient(SB_URL,KEY):null;
 const defaults={5:['Bresalier','Goggins','Grady','Grier','Mattsson','Stephens','Watson'],6:['Fox','Hayes','Hughes','Jones','L. Burlington',"O'Brien",'Sandlof','Sherrill'],7:['Cooke','Gardin','Marks','Mitchell','Nash','Northrup','Tsuchiyama','Weakland'],8:['Burlington','Carney','Colacion','Lee','Macdonald','Powers','Roberson','Sun','Walsh']};
 let grade=5,roster=defaults,signups=[],state={},running=false,startAt=0,elapsed=0,tick=0,stopped=false;
 const storeKey='cannon-big-wheel-derby-2026',fresh=()=>({times:{},semis:[null,null],final:null,last:null});
@@ -29,13 +29,13 @@ const fmt=ms=>{const c=Math.floor(ms/10),sec=Math.floor(c/100),min=Math.floor(se
 const currentName=advisor=>signups.filter(r=>r.grade===grade&&r.advisor===advisor).sort((a,b)=>b.id-a.id)[0]?.racer_name||'Not entered yet';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rows(){return roster[grade].map(advisor=>({advisor,ms:state.times[advisor],racer:currentName(advisor)})).filter(x=>Number.isFinite(x.ms)).sort((a,b)=>a.ms-b.ms||a.advisor.localeCompare(b.advisor))}
-function finalists(){return rows().slice(0,4).map(x=>x.advisor)}
+function finalists(){const r=rows();return r.length===roster[grade].length?r.slice(0,4).map(x=>x.advisor):[]}
 function gradeSwitch(g){if(running){alert('Stop the timer before switching grades.');return}grade=g;state=saved[g]||fresh();elapsed=0;stopped=false;renderClock();draw()}
 function renderClock(){const ms=running?elapsed+performance.now()-startAt:elapsed;$('clock').textContent=fmt(ms);$('clock').classList.toggle('running',running);$('startStop').textContent=running?'■ STOP':'▶ START';$('startStop').className=running?'warn':'primary';$('resetTimer').disabled=running;$('saveTime').disabled=running||!stopped}
 function loop(){if(running){renderClock();tick=requestAnimationFrame(loop)}}
 $('startStop').onclick=()=>{if(!running){running=true;stopped=false;startAt=performance.now();$('raceStatus').textContent='Clock running · GO GO GO!';loop()}else{elapsed+=performance.now()-startAt;running=false;stopped=true;cancelAnimationFrame(tick);$('raceStatus').textContent='Finish! '+fmt(elapsed)+' · Save the time below.';renderClock()}};
 $('resetTimer').onclick=()=>{elapsed=0;stopped=false;renderClock();$('raceStatus').textContent='Timer reset · ready to race.'};
-$('saveTime').onclick=()=>{if(running||!stopped)return;const advisor=$('raceAdvisor').value;if(!roster[grade].includes(advisor))return;const before=state.times[advisor];state.last={advisor,before:before===undefined?null:before};if(before===undefined||elapsed<before){state.times[advisor]=Math.round(elapsed);$('raceStatus').textContent='Saved '+advisor+' at '+fmt(elapsed)+(before!==undefined?' · new personal best!':'');}else{$('raceStatus').textContent='Run recorded, but '+advisor+' keeps a faster qualifying time of '+fmt(before)+'.'}persist();draw();elapsed=0;stopped=false;renderClock()};
+$('saveTime').onclick=()=>{if(running||!stopped)return;const advisor=$('raceAdvisor').value;if(!roster[grade].includes(advisor))return;const before=state.times[advisor];state.last=null;if(before===undefined||elapsed<before){state.last={advisor,before:before===undefined?null:before};state.times[advisor]=Math.round(elapsed);$('raceStatus').textContent='Saved '+advisor+' at '+fmt(elapsed)+(before!==undefined?' · new personal best!':'');}else{$('raceStatus').textContent='Run recorded, but '+advisor+' keeps a faster qualifying time of '+fmt(before)+'.'}persist();draw();elapsed=0;stopped=false;renderClock()};
 $('undoTime').onclick=()=>{if(!state.last)return;const {advisor,before}=state.last;if(before===null)delete state.times[advisor];else state.times[advisor]=before;state.last=null;state.semis=[null,null];state.final=null;persist();draw();$('raceStatus').textContent='Last qualifying save undone.'};
 function match(index,a,b,title){const win=state.semis[index];return '<div class="match"><h3>'+title+'</h3>'+[a,b].map(x=>x?'<button class="contestant '+(win===x?'win':'')+'" data-semi="'+index+'" data-name="'+esc(x)+'">'+esc(x)+' '+(win===x?'✓':'')+'</button>':'<div class="empty">Awaiting qualifier</div>').join('')+'</div>'}
 function draw(){const names=roster[grade]||[];$('gradeTabs').innerHTML=[5,6,7,8].map(g=>'<button class="'+(grade===g?'active':'')+'" data-grade="'+g+'">'+g+'TH GRADE</button>').join('');$('gradeTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>gradeSwitch(Number(b.dataset.grade)));

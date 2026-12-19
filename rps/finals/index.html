@@ -25,7 +25,7 @@ const defs=[
 ];
 const fresh=()=>({5:{},6:{},7:{},8:{},9:{},10:{}});
 let walkoutIndex=0;let grade=5,states=fresh(),official=fresh(),revision=0,introIndex=0,modalMode=null,practice=true,busy=false, session=null,db=null;
-const archiveMode=hosted&&new URLSearchParams(location.search).has('archive');const season=archiveMode?new URLSearchParams(location.search).get('archive'):'2026-27'; const grades=[5,6,7,8];
+const archiveMode=hosted;const season=new URLSearchParams(location.search).get('archive')||'2026-27';if(archiveMode&&[5,6,7,8,9,10].includes(Number(new URLSearchParams(location.search).get('grade'))))grade=Number(new URLSearchParams(location.search).get('grade')); const grades=[5,6,7,8];
 const $=id=>document.getElementById(id), state=()=>states[grade], player=id=>(roster[grade]||[]).find(p=>p.id===id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function resolve(v,s=state()){if(typeof v==='number')return v;let m=s[+v.slice(1)];return m?v[0]==='W'?m.w:m.l:null}
